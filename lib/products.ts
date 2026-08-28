@@ -19,6 +19,8 @@ export type Product = {
   volume: string;
   imageUrl: string;
   images?: string[];
+  /** Shopify product handle when it differs from this product's public slug. */
+  shopifyHandle?: string;
   shopifyVariantId?: string;
   availableForSale?: boolean;
   family: ProductFamily;
@@ -275,6 +277,7 @@ export const products: Product[] = [
   },
   newProduct({
     slug: "dahn-al-oud-qasr",
+    shopifyHandle: "qasr",
     name: "Dahn Al Oud QASR",
     tagline: "Dahn Al Oud",
     shortDescription:

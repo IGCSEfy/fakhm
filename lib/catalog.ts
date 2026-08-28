@@ -2,8 +2,9 @@
  * Catalog — the merge layer (SERVER ONLY).
  *
  * Combines static editorial content (lib/products.ts) with live commerce data
- * from Shopify (lib/shopify.ts), matched by handle == slug. Shopify wins for
- * price / compare-at / stock / variant ID; everything else comes from code.
+ * from Shopify (lib/shopify.ts), matched by shopifyHandle when provided and
+ * otherwise by slug. Shopify wins for price / compare-at / stock / variant ID;
+ * everything else comes from code.
  *
  * Only import this from Server Components or other server code. Client
  * components (homepage gallery, cart) use the static `products` export or the
@@ -34,7 +35,7 @@ export async function getCatalog(): Promise<Product[]> {
   const commerce = await loadCommerce();
 
   return content.map((p) => {
-    const live = commerce[p.slug];
+    const live = commerce[p.shopifyHandle ?? p.slug];
     // No live data (Shopify not connected, or product missing) → keep the
     // static fallback price so the site never shows a broken/empty price.
     if (!live) return { ...p, availableForSale: true };

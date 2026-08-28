@@ -75,6 +75,12 @@ export default function NavMenu({ searchItems }: { searchItems: SearchItem[] }) 
           />
         </button>
 
+        {!isMenuOpen && (
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:hidden">
+            <GooeySearchBar items={searchItems} centered />
+          </div>
+        )}
+
         <ul className="hidden md:flex md:flex-row md:items-center md:space-x-4 lg:space-x-8">
           <li className="list-none">
             <NavLink label="Home" href="/" onNavigate={closeMenus} />
@@ -99,7 +105,7 @@ export default function NavMenu({ searchItems }: { searchItems: SearchItem[] }) 
 
         <div className="flex items-center gap-3 md:absolute md:right-6 md:top-1/2 md:-translate-y-1/2">
           <div className="hidden lg:block">
-            <GooeySearchBar items={searchItems} />
+            <GooeySearchBar items={searchItems} dropOnOpen />
           </div>
           <CartButton />
         </div>
@@ -129,9 +135,6 @@ export default function NavMenu({ searchItems }: { searchItems: SearchItem[] }) 
                 <NavLink {...item} onNavigate={closeMenus} />
               </li>
             ))}
-            <li className="mt-4 list-none">
-              <GooeySearchBar items={searchItems} />
-            </li>
           </ul>
         </div>
       )}

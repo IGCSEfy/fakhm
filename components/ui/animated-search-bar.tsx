@@ -132,10 +132,10 @@ function InfoIcon({ index }: { index: number }) {
   );
 }
 
-const panelVariants: Variants = {
-  closed: { width: 96 },
-  open: { width: 240 },
-};
+const getPanelVariants = (dropOnOpen: boolean): Variants => ({
+  closed: { width: 96, y: 0 },
+  open: { width: 240, y: dropOnOpen ? 52 : 0 },
+});
 
 const getResultVariants = (
   index: number,
@@ -189,12 +189,18 @@ type GooeySearchBarProps = {
   items?: SearchItem[];
   className?: string;
   placeholder?: string;
+  /** Move the expanded panel below its trigger row to avoid nearby controls. */
+  dropOnOpen?: boolean;
+  /** Keep the pill centered as it expands instead of anchoring its right edge. */
+  centered?: boolean;
 };
 
 export function GooeySearchBar({
   items = defaultItems,
   className,
   placeholder = "Search products...",
+  dropOnOpen = false,
+  centered = false,
 }: GooeySearchBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -265,10 +271,10 @@ export function GooeySearchBar({
       <GooeyFilter id={filterId} />
 
       <motion.div
-        className={styles.panel}
+        className={clsx(styles.panel, centered && styles.centeredPanel)}
         initial={false}
         animate={isOpen ? "open" : "closed"}
-        variants={panelVariants}
+        variants={getPanelVariants(dropOnOpen)}
         transition={{ duration: 0.65, type: "spring", bounce: 0.18 }}
         style={isUnsupported ? undefined : { filter: `url(#${filterId})` }}
       >

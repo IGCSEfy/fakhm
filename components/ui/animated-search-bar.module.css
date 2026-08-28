@@ -22,6 +22,13 @@
   transform-origin: right center;
 }
 
+.centeredPanel {
+  right: auto;
+  left: 50%;
+  translate: -50% 0;
+  transform-origin: center;
+}
+
 .pill {
   position: relative;
   z-index: 2;
