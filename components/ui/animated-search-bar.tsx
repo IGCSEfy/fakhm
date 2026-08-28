@@ -193,6 +193,8 @@ type GooeySearchBarProps = {
   dropOnOpen?: boolean;
   /** Keep the pill centered as it expands instead of anchoring its right edge. */
   centered?: boolean;
+  /** Expand the component's layout width so adjacent navigation items move. */
+  pushSiblings?: boolean;
 };
 
 export function GooeySearchBar({
@@ -201,6 +203,7 @@ export function GooeySearchBar({
   placeholder = "Search products...",
   dropOnOpen = false,
   centered = false,
+  pushSiblings = false,
 }: GooeySearchBarProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -264,9 +267,12 @@ export function GooeySearchBar({
     normalizedDebouncedQuery.length > 0 && !isLoading && searchData.length === 0;
 
   return (
-    <div
+    <motion.div
       ref={rootRef}
       className={clsx(styles.root, isUnsupported && styles.noGoo, className)}
+      initial={false}
+      animate={{ width: pushSiblings && isOpen ? 240 : 96 }}
+      transition={{ duration: 0.65, type: "spring", bounce: 0.18 }}
     >
       <GooeyFilter id={filterId} />
 
@@ -385,6 +391,6 @@ export function GooeySearchBar({
           </AnimatePresence>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

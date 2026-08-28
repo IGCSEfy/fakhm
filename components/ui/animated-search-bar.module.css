@@ -182,6 +182,13 @@
   filter: none !important;
 }
 
+/* iOS Safari zooms the page when focusing inputs smaller than 16px. */
+@media (max-width: 767px) {
+  .searchInput {
+    font-size: 1rem;
+  }
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

@@ -56,11 +56,11 @@ export default function NavMenu({ searchItems }: { searchItems: SearchItem[] }) 
 
   return (
     <nav className="sticky top-0 z-50 w-full bg-background border-b border-white/10">
-      <div className="relative flex items-center justify-between h-16 px-4 md:h-auto md:justify-center md:py-4 md:px-6">
+      <div className="relative flex h-16 items-center justify-between px-4 xl:h-auto xl:justify-center xl:px-6 xl:py-4">
         <button
           type="button"
           onClick={() => setIsMenuOpen((open) => !open)}
-          className="md:hidden p-2 -ml-2 z-20"
+          className="z-20 -ml-2 p-2 xl:hidden"
           aria-label={isMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={isMenuOpen}
         >
@@ -76,43 +76,56 @@ export default function NavMenu({ searchItems }: { searchItems: SearchItem[] }) 
         </button>
 
         {!isMenuOpen && (
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:hidden">
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 xl:hidden">
             <GooeySearchBar items={searchItems} centered />
           </div>
         )}
 
-        <ul className="hidden md:flex md:flex-row md:items-center md:space-x-4 lg:space-x-8">
-          <li className="list-none">
-            <NavLink label="Home" href="/" onNavigate={closeMenus} />
-          </li>
-          <li className="list-none">
-            <AnimatedDropdown
-              text="Attars"
-              items={attarCollections.map((collection) => ({
-                name: collection.label,
-                link: collection.href,
-              }))}
-              triggerClassName="uppercase text-white font-sans font-semibold transition-colors duration-300 hover:text-black text-xl py-2 px-3 md:text-base md:py-2 md:px-3 lg:text-lg lg:px-4"
-              navStyle
-            />
-          </li>
-          {menuItems.map((item) => (
-            <li key={item.href} className="list-none">
-              <NavLink {...item} onNavigate={closeMenus} />
+        <div className="hidden w-full grid-cols-[1fr_auto_1fr] items-center px-24 xl:grid">
+          <ul className="flex items-center justify-end gap-1 xl:gap-4 2xl:gap-8">
+            <li className="list-none">
+              <NavLink label="Home" href="/" onNavigate={closeMenus} />
             </li>
-          ))}
-        </ul>
+            <li className="list-none">
+              <AnimatedDropdown
+                text="Attars"
+                items={attarCollections.map((collection) => ({
+                  name: collection.label,
+                  link: collection.href,
+                }))}
+                triggerClassName="uppercase text-white font-sans font-semibold transition-colors duration-300 hover:text-black text-xl py-2 px-3 md:text-base md:py-2 md:px-3 lg:text-lg xl:px-4"
+                navStyle
+              />
+            </li>
+            <li className="list-none">
+              <NavLink {...menuItems[0]} onNavigate={closeMenus} />
+            </li>
+          </ul>
 
-        <div className="flex items-center gap-3 md:absolute md:right-6 md:top-1/2 md:-translate-y-1/2">
-          <div className="hidden lg:block">
-            <GooeySearchBar items={searchItems} dropOnOpen />
+          <div>
+            <GooeySearchBar
+              items={searchItems}
+              centered
+              pushSiblings
+            />
           </div>
+
+          <ul className="flex items-center justify-start gap-1 xl:gap-4 2xl:gap-8">
+            {menuItems.slice(1).map((item) => (
+              <li key={item.href} className="list-none">
+                <NavLink {...item} onNavigate={closeMenus} />
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="flex items-center xl:absolute xl:right-6 xl:top-1/2 xl:-translate-y-1/2">
           <CartButton />
         </div>
       </div>
 
       {isMenuOpen && (
-        <div className="md:hidden border-t border-white/10 pb-8 pt-4">
+        <div className="border-t border-white/10 pb-8 pt-4 xl:hidden">
           <ul className="flex flex-col items-center space-y-2">
             <li className="list-none">
               <NavLink label="Home" href="/" onNavigate={closeMenus} />
