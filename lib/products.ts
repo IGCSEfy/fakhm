@@ -273,6 +273,26 @@ export const products: Product[] = [
     family: "attars",
     attarCollection: "dunya-collection",
   },
+  newProduct({
+    slug: "dahn-al-oud-qasr",
+    name: "Dahn Al Oud QASR",
+    tagline: "Dahn Al Oud",
+    shortDescription:
+      "A premium oud oil from the Fakhm Oud Dahn Al Oud collection.",
+    longDescription:
+      "Dahn Al Oud QASR is a premium oud oil created for those who appreciate the depth and character of traditional oud.",
+    price: "150 DHS",
+    priceCents: 15000,
+    volume: "",
+    imageUrl: "/products/dahn-al-oud-qasr-1.jpeg",
+    images: [
+      "/products/dahn-al-oud-qasr-1.jpeg",
+      "/products/dahn-al-oud-qasr-2.jpeg",
+      "/products/dahn-al-oud-qasr-3.jpeg",
+      "/products/dahn-al-oud-qasr-4.jpeg",
+    ],
+    family: "dhan-al-oud",
+  }),
   {
     slug: "oud-zahabi",
     name: "Oud Zahabi",
