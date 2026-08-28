@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import NavMenu from "@/components/ui/menu-hover-effects";
 import { SiteFooter } from "@/components/site-footer";
 import CartDrawer from "@/components/cart-drawer";
+import { products } from "@/lib/products";
 import "./globals.css";
 
 const inter = Inter({
@@ -24,6 +25,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const searchItems = products.map((product) => ({
+    label: product.name,
+    href: `/shop/${product.slug}`,
+    meta: product.price,
+  }));
+
   return (
     <html
       lang="en"
@@ -31,7 +38,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-bold">
-        <NavMenu />
+        <NavMenu searchItems={searchItems} />
         {children}
         <SiteFooter />
         <CartDrawer />

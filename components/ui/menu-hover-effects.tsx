@@ -4,6 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import CartButton from "@/components/cart-button";
 import AnimatedDropdown from "@/components/ui/animated-dropdown";
+import {
+  GooeySearchBar,
+  type SearchItem,
+} from "@/components/ui/animated-search-bar";
 
 const menuItems = [
   { label: "Dhan Al Oud", href: "/dhan-al-oud" },
@@ -43,7 +47,7 @@ function NavLink({
   );
 }
 
-export default function NavMenu() {
+export default function NavMenu({ searchItems }: { searchItems: SearchItem[] }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const closeMenus = () => {
@@ -93,7 +97,10 @@ export default function NavMenu() {
           ))}
         </ul>
 
-        <div className="md:absolute md:right-6 md:top-1/2 md:-translate-y-1/2">
+        <div className="flex items-center gap-3 md:absolute md:right-6 md:top-1/2 md:-translate-y-1/2">
+          <div className="hidden lg:block">
+            <GooeySearchBar items={searchItems} />
+          </div>
           <CartButton />
         </div>
       </div>
@@ -122,6 +129,9 @@ export default function NavMenu() {
                 <NavLink {...item} onNavigate={closeMenus} />
               </li>
             ))}
+            <li className="mt-4 list-none">
+              <GooeySearchBar items={searchItems} />
+            </li>
           </ul>
         </div>
       )}
