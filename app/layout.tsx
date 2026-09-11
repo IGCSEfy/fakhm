@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import NavMenu from "@/components/ui/menu-hover-effects";
-import { SiteFooter } from "@/components/site-footer";
-import CartDrawer from "@/components/cart-drawer";
+import SiteChrome from "@/components/site-chrome";
 import { products } from "@/lib/products";
 import "./globals.css";
 
@@ -38,10 +36,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col font-bold">
-        <NavMenu searchItems={searchItems} />
-        {children}
-        <SiteFooter />
-        <CartDrawer />
+        <SiteChrome searchItems={searchItems}>{children}</SiteChrome>
       </body>
     </html>
   );

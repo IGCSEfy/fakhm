@@ -1,0 +1,19 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import React from "react";
+import { CheckCircle2, PackageCheck, PhoneCall } from "lucide-react";
+import { Price } from "@/components/ui/dirham";
+import { CheckoutFrame } from "@/components/checkout-page";
+
+type Confirmation = { orderNumber: string; customerName: string; phone: string; email: string; address: string; area: string; city: string; emirate: string; items: Array<{ name: string; qty: number; priceCents: number; imageUrl: string }>; subtotalCents: number };
+
+export default function CheckoutConfirmation() {
+  const params = useSearchParams();
+  const [order, setOrder] = React.useState<Confirmation | null>(null);
+  React.useEffect(() => { const stored = sessionStorage.getItem("fakhm-order-confirmation"); if (stored) { try { setOrder(JSON.parse(stored) as Confirmation); } catch { /* ignore invalid local data */ } } }, []);
+  const orderNumber = order?.orderNumber ?? params.get("order");
+  return <CheckoutFrame current="confirmation"><main className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 lg:py-16"><div className="rounded-2xl border border-white/15 bg-white/[0.035] p-6 sm:p-10"><div className="text-center"><CheckCircle2 className="mx-auto h-12 w-12 text-white" /><p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-white/55">Order confirmed</p><h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">Thank you, {order?.customerName || "your order is in"}.</h1><p className="mx-auto mt-4 max-w-lg text-sm font-medium leading-6 text-white/60">Your cash-on-delivery order has been recorded. We’ll contact you on your phone number to confirm delivery.</p>{orderNumber && <p className="mx-auto mt-5 w-fit rounded-full border border-white/20 px-4 py-2 text-xs font-extrabold tracking-[0.12em] text-white">Order {orderNumber}</p>}</div>{order && <div className="mt-10 grid gap-7 border-t border-white/10 pt-8 sm:grid-cols-2"><section><h2 className="text-xs font-bold uppercase tracking-[0.18em] text-white/55">Order summary</h2><ul className="mt-4 space-y-4">{order.items.map((item) => <li key={`${item.name}-${item.imageUrl}`} className="flex gap-3"><Image src={item.imageUrl} alt={item.name} width={48} height={56} className="h-14 w-12 rounded-md object-cover" /><div className="flex-1"><p className="text-sm font-bold">{item.name}</p><p className="mt-1 text-xs font-medium text-white/50">Quantity {item.qty}</p></div><p className="text-sm font-bold"><Price cents={item.priceCents * item.qty} /></p></li>)}</ul><div className="mt-5 flex justify-between border-t border-white/10 pt-4 text-sm font-extrabold"><span>Total on delivery</span><Price cents={order.subtotalCents} /></div></section><section><h2 className="text-xs font-bold uppercase tracking-[0.18em] text-white/55">Delivery details</h2><p className="mt-4 text-sm font-bold">{order.customerName}</p><p className="mt-1 text-sm font-medium text-white/60">{order.phone}{order.email ? ` · ${order.email}` : ""}</p><p className="mt-3 text-sm font-medium leading-6 text-white/60">{order.address}<br />{order.area}, {order.city}<br />{order.emirate}, UAE</p><div className="mt-5 rounded-lg border border-white/10 bg-black/20 p-4 text-sm font-medium leading-6 text-white/65"><PackageCheck className="mb-2 h-5 w-5 text-white" />Cash on Delivery — please have <Price cents={order.subtotalCents} /> ready when the order arrives.</div></section></div>}<div className="mt-10 flex flex-col items-center gap-4 border-t border-white/10 pt-7 text-center"><div className="flex items-center gap-2 text-xs font-medium text-white/50"><PhoneCall className="h-4 w-4" />We’ll contact you to confirm your delivery.</div><Link href="/shop" className="rounded-full bg-white px-6 py-3 text-xs font-extrabold uppercase tracking-[0.16em] text-black">Return to the store</Link></div></div></main></CheckoutFrame>;
+}

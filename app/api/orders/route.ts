@@ -12,6 +12,8 @@ type OrderInput = {
   phone?: unknown;
   email?: unknown;
   emirate?: unknown;
+  city?: unknown;
+  area?: unknown;
   address?: unknown;
   notes?: unknown;
   items?: unknown;
@@ -53,6 +55,8 @@ export async function POST(request: Request) {
   const customerName = asTrimmedString(body.customerName, 100);
   const phone = asTrimmedString(body.phone, 30);
   const emirate = asTrimmedString(body.emirate, 40);
+  const city = asTrimmedString(body.city, 80);
+  const area = asTrimmedString(body.area, 100);
   const address = asTrimmedString(body.address, 500);
   const email = body.email === "" || body.email === undefined
     ? ""
@@ -61,8 +65,8 @@ export async function POST(request: Request) {
     ? ""
     : asTrimmedString(body.notes, 500);
 
-  if (!customerName || !phone || !emirate || !address || email === null || notes === null) {
-    return responseError("Please complete your name, phone, emirate, and delivery address.", 400);
+  if (!customerName || !phone || !emirate || !city || !area || !address || email === null || notes === null) {
+    return responseError("Please complete your name, phone, emirate, city, area, and delivery address.", 400);
   }
 
   if (!Array.isArray(body.items) || body.items.length === 0 || body.items.length > MAX_ORDER_LINES) {
@@ -125,7 +129,7 @@ export async function POST(request: Request) {
         phone,
         email,
         emirate,
-        address,
+        address: `${address}\nArea: ${area}\nCity: ${city}\nEmirate: ${emirate}`,
         notes,
         items: validLines
           .map(({ product, qty }) => `${qty} × ${product.name} — ${product.price}`)

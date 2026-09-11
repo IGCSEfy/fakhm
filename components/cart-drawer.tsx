@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Minus, Plus } from "lucide-react";
 import {
@@ -12,7 +13,6 @@ import { getProductBySlug } from "@/lib/products";
 import ButtonWithIcon from "@/components/ui/button-with-icon";
 import { BagIcon } from "@/components/ui/bag-icon";
 import { Price } from "@/components/ui/dirham";
-import CodCheckout from "@/components/cod-checkout";
 
 export default function CartDrawer() {
   const isOpen = useCartStore((s) => s.isOpen);
@@ -21,11 +21,14 @@ export default function CartDrawer() {
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
   const subtotalCents = useCartStore(selectSubtotalCents);
-  const [isCheckingOut, setIsCheckingOut] = React.useState(false);
+  const router = useRouter();
   const handleClose = React.useCallback(() => {
-    setIsCheckingOut(false);
     closeCart();
   }, [closeCart]);
+  const goToCheckout = () => {
+    closeCart();
+    router.push("/checkout");
+  };
 
   // Lock body scroll while open
   React.useEffect(() => {
@@ -89,10 +92,6 @@ export default function CartDrawer() {
               </button>
             </div>
 
-            {isCheckingOut ? (
-              <CodCheckout onBack={() => setIsCheckingOut(false)} />
-            ) : (
-              <>
             {/* Items list */}
             <div className="flex-1 overflow-y-auto px-6 py-6">
               {items.length === 0 ? (
@@ -227,12 +226,10 @@ export default function CartDrawer() {
                 <p className="text-[10px] uppercase tracking-widest text-white/40 text-center">
                   Cash on delivery · delivery confirmation follows
                 </p>
-                <ButtonWithIcon fullWidth onClick={() => setIsCheckingOut(true)}>
+                <ButtonWithIcon fullWidth onClick={goToCheckout}>
                   Checkout — COD
                 </ButtonWithIcon>
               </div>
-            )}
-              </>
             )}
           </motion.aside>
         </>
