@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { buildCheckoutUrl } from "./shopify";
+import { getProductBySlug } from "./products";
 
 export type CartItem = {
   productSlug: string;
@@ -8,13 +8,10 @@ export type CartItem = {
   sizeLabel: string;
   /** Display price string, e.g. "45 DHS" */
   priceLabel: string;
-  /** Numeric price in cents — captured (live) at add-time. */
+  /** Numeric price in cents — refreshed from the catalog when re-added. */
   priceCents: number;
   imageUrl: string;
-  /**
-   * Shopify variant ID captured at add-time. Required to build the checkout
-   * permalink. Undefined only if the item was added before Shopify connected.
-   */
+  /** Legacy Shopify variant ID retained for existing persisted cart entries. */
   shopifyVariantId?: string;
   qty: number;
 };
@@ -57,8 +54,7 @@ export const useCartStore = create<CartState>()(
             const items = [...state.items];
             items[existingIndex] = {
               ...items[existingIndex],
-              // Refresh the variant ID / price snapshot on re-add so an older
-              // line picks up Shopify data once it's connected.
+              // Refresh the price snapshot when an item is re-added.
               shopifyVariantId:
                 incoming.shopifyVariantId ??
                 items[existingIndex].shopifyVariantId,
@@ -119,16 +115,10 @@ export const selectTotalQty = (state: CartState) =>
   state.items.reduce((sum, i) => sum + i.qty, 0);
 
 export const selectSubtotalCents = (state: CartState) =>
-  state.items.reduce((sum, i) => sum + i.priceCents * i.qty, 0);
-
-/**
- * Build the Shopify checkout permalink from the current cart. Returns null
- * when no line has a known variant ID (Shopify not connected yet) — the cart
- * UI uses that to keep the Checkout button disabled with a clear message.
- */
-export const selectCheckoutUrl = (state: CartState): string | null =>
-  buildCheckoutUrl(
-    state.items.map((i) => ({ variantId: i.shopifyVariantId, qty: i.qty })),
+  state.items.reduce(
+    (sum, item) =>
+      sum + (getProductBySlug(item.productSlug)?.priceCents ?? item.priceCents) * item.qty,
+    0,
   );
 
 // ─── Formatters ───────────────────────────────────────────────────────────────

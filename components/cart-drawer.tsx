@@ -5,7 +5,6 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Minus, Plus } from "lucide-react";
 import {
-  selectCheckoutUrl,
   selectSubtotalCents,
   useCartStore,
 } from "@/lib/cart-store";
@@ -13,6 +12,7 @@ import { getProductBySlug } from "@/lib/products";
 import ButtonWithIcon from "@/components/ui/button-with-icon";
 import { BagIcon } from "@/components/ui/bag-icon";
 import { Price } from "@/components/ui/dirham";
+import CodCheckout from "@/components/cod-checkout";
 
 export default function CartDrawer() {
   const isOpen = useCartStore((s) => s.isOpen);
@@ -21,7 +21,11 @@ export default function CartDrawer() {
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
   const subtotalCents = useCartStore(selectSubtotalCents);
-  const checkoutUrl = useCartStore(selectCheckoutUrl);
+  const [isCheckingOut, setIsCheckingOut] = React.useState(false);
+  const handleClose = React.useCallback(() => {
+    setIsCheckingOut(false);
+    closeCart();
+  }, [closeCart]);
 
   // Lock body scroll while open
   React.useEffect(() => {
@@ -38,11 +42,11 @@ export default function CartDrawer() {
   React.useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCart();
+      if (e.key === "Escape") handleClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, closeCart]);
+  }, [isOpen, handleClose]);
 
   return (
     <AnimatePresence>
@@ -55,7 +59,7 @@ export default function CartDrawer() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            onClick={closeCart}
+            onClick={handleClose}
             aria-hidden
           />
 
@@ -77,7 +81,7 @@ export default function CartDrawer() {
               </h2>
               <button
                 type="button"
-                onClick={closeCart}
+                onClick={handleClose}
                 className="p-1 text-white/70 hover:text-white transition-colors"
                 aria-label="Close cart"
               >
@@ -85,6 +89,10 @@ export default function CartDrawer() {
               </button>
             </div>
 
+            {isCheckingOut ? (
+              <CodCheckout onBack={() => setIsCheckingOut(false)} />
+            ) : (
+              <>
             {/* Items list */}
             <div className="flex-1 overflow-y-auto px-6 py-6">
               {items.length === 0 ? (
@@ -93,7 +101,7 @@ export default function CartDrawer() {
                   <p className="text-base">Your cart is empty.</p>
                   <Link
                     href="/shop"
-                    onClick={closeCart}
+                    onClick={handleClose}
                     className="text-xs uppercase tracking-[0.3em] text-white border-b border-white/40 pb-1 hover:border-white transition-colors"
                   >
                     Start Shopping
@@ -104,12 +112,11 @@ export default function CartDrawer() {
                   {items.map((item) => {
                     // Image + name come from the static editorial catalog so a
                     // line never shows a stale snapshot (e.g. an old image saved
-                    // in localStorage). Price uses the value captured at add-time,
-                    // which was the live Shopify price when the item was added.
+                    // in localStorage). Current catalog pricing is authoritative.
                     const product = getProductBySlug(item.productSlug);
                     const imageUrl = product?.imageUrl ?? item.imageUrl;
                     const productName = product?.name ?? item.productName;
-                    const unitPriceCents = item.priceCents;
+                    const unitPriceCents = product?.priceCents ?? item.priceCents;
                     return (
                     <li
                       key={`${item.productSlug}::${item.sizeLabel}`}
@@ -118,7 +125,7 @@ export default function CartDrawer() {
                       {/* Thumbnail */}
                       <Link
                         href={`/shop/${item.productSlug}`}
-                        onClick={closeCart}
+                        onClick={handleClose}
                         className="block flex-shrink-0 w-20 h-24 overflow-hidden rounded-md bg-black"
                       >
                         <img
@@ -134,7 +141,7 @@ export default function CartDrawer() {
                           <div>
                             <Link
                               href={`/shop/${item.productSlug}`}
-                              onClick={closeCart}
+                              onClick={handleClose}
                               className="block text-sm font-bold uppercase tracking-wider text-white hover:underline"
                             >
                               {productName}
@@ -218,28 +225,14 @@ export default function CartDrawer() {
                   </p>
                 </div>
                 <p className="text-[10px] uppercase tracking-widest text-white/40 text-center">
-                  Shipping &amp; taxes calculated at checkout
+                  Cash on delivery · delivery confirmation follows
                 </p>
-                {checkoutUrl ? (
-                  <ButtonWithIcon
-                    fullWidth
-                    onClick={() => {
-                      window.location.href = checkoutUrl;
-                    }}
-                  >
-                    Checkout
-                  </ButtonWithIcon>
-                ) : (
-                  <>
-                    <ButtonWithIcon fullWidth disabled>
-                      Checkout
-                    </ButtonWithIcon>
-                    <p className="text-[10px] uppercase tracking-widest text-amber-400/70 text-center">
-                      Re-add items to enable checkout
-                    </p>
-                  </>
-                )}
+                <ButtonWithIcon fullWidth onClick={() => setIsCheckingOut(true)}>
+                  Checkout — COD
+                </ButtonWithIcon>
               </div>
+            )}
+              </>
             )}
           </motion.aside>
         </>
