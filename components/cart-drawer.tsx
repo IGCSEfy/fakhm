@@ -13,6 +13,7 @@ import { getProductBySlug } from "@/lib/products";
 import ButtonWithIcon from "@/components/ui/button-with-icon";
 import { BagIcon } from "@/components/ui/bag-icon";
 import { Price } from "@/components/ui/dirham";
+import { getDeliveryCents, getOrderTotalCents } from "@/lib/shipping";
 
 export default function CartDrawer() {
   const isOpen = useCartStore((s) => s.isOpen);
@@ -21,6 +22,8 @@ export default function CartDrawer() {
   const updateQty = useCartStore((s) => s.updateQty);
   const removeItem = useCartStore((s) => s.removeItem);
   const subtotalCents = useCartStore(selectSubtotalCents);
+  const deliveryCents = getDeliveryCents(subtotalCents);
+  const totalCents = getOrderTotalCents(subtotalCents);
   const router = useRouter();
   const handleClose = React.useCallback(() => {
     closeCart();
@@ -223,8 +226,16 @@ export default function CartDrawer() {
                     <Price cents={subtotalCents} />
                   </p>
                 </div>
+                <div className="flex items-center justify-between text-sm text-white/60">
+                  <span>Delivery</span>
+                  {deliveryCents === 0 ? <span className="font-bold text-white">Free</span> : <Price cents={deliveryCents} />}
+                </div>
+                <div className="flex items-center justify-between border-t border-white/10 pt-4">
+                  <p className="text-xs uppercase tracking-[0.18em] text-white/50">Total on delivery</p>
+                  <p className="text-lg font-bold text-white"><Price cents={totalCents} /></p>
+                </div>
                 <p className="text-[10px] uppercase tracking-widest text-white/40 text-center">
-                  Cash on delivery · delivery confirmation follows
+                  Free delivery from AED 150 · AED 15 below
                 </p>
                 <ButtonWithIcon fullWidth onClick={goToCheckout}>
                   Checkout — COD

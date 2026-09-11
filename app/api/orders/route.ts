@@ -1,4 +1,5 @@
 import { products } from "@/lib/products";
+import { getDeliveryCents, getOrderTotalCents } from "@/lib/shipping";
 
 export const runtime = "nodejs";
 
@@ -107,6 +108,8 @@ export async function POST(request: Request) {
     (sum, { product, qty }) => sum + product.priceCents * qty,
     0,
   );
+  const deliveryCents = getDeliveryCents(subtotalCents);
+  const orderTotalCents = getOrderTotalCents(subtotalCents);
   const orderNumber = `FO-${new Date().toISOString().slice(0, 10).replaceAll("-", "")}-${crypto
     .randomUUID()
     .slice(0, 8)
@@ -130,12 +133,14 @@ export async function POST(request: Request) {
         email,
         emirate,
         address: `${address}\nArea: ${area}\nCity: ${city}\nEmirate: ${emirate}`,
-        notes,
+        notes: [notes, `Delivery fee: AED ${deliveryCents / 100}`]
+          .filter(Boolean)
+          .join("\n"),
         items: validLines
           .map(({ product, qty }) => `${qty} × ${product.name} — ${product.price}`)
           .join("\n"),
         subtotalAed: subtotalCents / 100,
-        orderTotalAed: subtotalCents / 100,
+        orderTotalAed: orderTotalCents / 100,
         submittedAt,
         source: "Website",
       }),
