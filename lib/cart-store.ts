@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { getProductBySlug } from "./products";
+import { remainingUnits } from "./order-validation";
 
 export type CartItem = {
   productSlug: string;
@@ -45,7 +46,8 @@ export const useCartStore = create<CartState>()(
 
       addItem: (incoming) =>
         set((state) => {
-          const qty = incoming.qty ?? 1;
+          const qty = Math.min(incoming.qty ?? 1, remainingUnits(state.items, incoming.productSlug));
+          if (!Number.isInteger(qty) || qty < 1) return { isOpen: true };
           const key = lineKey(incoming.productSlug, incoming.sizeLabel);
           const existingIndex = state.items.findIndex(
             (i) => lineKey(i.productSlug, i.sizeLabel) === key,
@@ -80,6 +82,7 @@ export const useCartStore = create<CartState>()(
 
       updateQty: (productSlug, sizeLabel, qty) =>
         set((state) => {
+          if (!Number.isInteger(qty)) return state;
           if (qty <= 0) {
             return {
               items: state.items.filter(
@@ -93,7 +96,7 @@ export const useCartStore = create<CartState>()(
             items: state.items.map((i) =>
               lineKey(i.productSlug, i.sizeLabel) ===
               lineKey(productSlug, sizeLabel)
-                ? { ...i, qty }
+                ? { ...i, qty: Math.min(qty, i.qty + remainingUnits(state.items, productSlug)) }
                 : i,
             ),
           };
@@ -103,6 +106,21 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "fakhm-oud-cart",
+      // Older saved carts may exceed the per-product limit.
+      merge: (saved, current) => {
+        const items: CartItem[] = [];
+        const stored = (saved as Partial<CartState> | undefined)?.items;
+        if (!Array.isArray(stored)) return current;
+        for (const item of stored) {
+          if (!Number.isInteger(item?.qty) || item.qty < 1) continue;
+          const qty = Math.min(item.qty, remainingUnits(items, item.productSlug));
+          if (!qty) continue;
+          const existing = items.find(i => i.productSlug === item.productSlug && i.sizeLabel === item.sizeLabel);
+          if (existing) existing.qty += qty;
+          else items.push({ ...item, qty });
+        }
+        return { ...current, items };
+      },
       // Only persist items — never persist whether the drawer was open.
       partialize: (state) => ({ items: state.items }),
     },

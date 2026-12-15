@@ -13,6 +13,7 @@ import { getProductBySlug } from "@/lib/products";
 import ButtonWithIcon from "@/components/ui/button-with-icon";
 import { BagIcon } from "@/components/ui/bag-icon";
 import { Price } from "@/components/ui/dirham";
+import { MAX_QUANTITY, remainingUnits } from "@/lib/order-validation";
 import { getDeliveryCents, getOrderTotalCents } from "@/lib/shipping";
 
 export default function CartDrawer() {
@@ -195,8 +196,10 @@ export default function CartDrawer() {
                                   item.qty + 1,
                                 )
                               }
-                              className="p-2 text-white/70 hover:text-white transition-colors"
+                              className="p-2 text-white/70 hover:text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                               aria-label="Increase quantity"
+                              disabled={!remainingUnits(items, item.productSlug)}
+                              title={`Maximum ${MAX_QUANTITY} per product`}
                             >
                               <Plus className="h-3 w-3" />
                             </button>

@@ -1,4 +1,5 @@
 import { products } from "@/lib/products";
+import { MAX_QUANTITY, PHONE_ERROR, validPhone } from "@/lib/order-validation";
 import { getDeliveryCents, getOrderTotalCents } from "@/lib/shipping";
 
 export const runtime = "nodejs";
@@ -21,7 +22,6 @@ type OrderInput = {
 };
 
 const MAX_ORDER_LINES = 20;
-const MAX_QUANTITY = 20;
 
 function asTrimmedString(value: unknown, maxLength: number): string | null {
   if (typeof value !== "string") return null;
@@ -66,7 +66,8 @@ export async function POST(request: Request) {
     ? ""
     : asTrimmedString(body.notes, 500);
 
-  if (!customerName || !phone || !emirate || !city || !area || !address || email === null || notes === null) {
+  if (!phone || !validPhone(phone)) return responseError(PHONE_ERROR, 400);
+  if (!customerName || !emirate || !city || !area || !address || email === null || notes === null) {
     return responseError("Please complete your name, phone, emirate, city, area, and delivery address.", 400);
   }
 
@@ -83,13 +84,11 @@ export async function POST(request: Request) {
     ) {
       return responseError("Your cart is invalid. Please review it and try again.", 400);
     }
-    if (rawLine.qty < 1 || rawLine.qty > MAX_QUANTITY) {
-      return responseError("Each item quantity must be between 1 and 20.", 400);
+    const quantity = (lineQuantities.get(rawLine.productSlug) ?? 0) + rawLine.qty;
+    if (rawLine.qty < 1 || quantity > MAX_QUANTITY) {
+      return responseError(`Each product must have between 1 and ${MAX_QUANTITY} units in total.`, 400);
     }
-    lineQuantities.set(
-      rawLine.productSlug,
-      (lineQuantities.get(rawLine.productSlug) ?? 0) + rawLine.qty,
-    );
+    lineQuantities.set(rawLine.productSlug, quantity);
   }
 
   const lines = [...lineQuantities].map(([productSlug, qty]) => {
